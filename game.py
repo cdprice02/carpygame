@@ -3,7 +3,6 @@ import player
 import settings
 import ui
 import time
-import random
 import obstacles
 
 BLACK = (0, 0, 0)
@@ -53,8 +52,6 @@ class Game():
             self.entities.add(obstacle)
         self.entities.add(self.scoreTBox)
         self.entities.add(self.FPSTBox)
-
-        print(self.entities)
 
     def loadFonts(self):
         baseFont = pg.font.Font("freesansbold.ttf", 40)

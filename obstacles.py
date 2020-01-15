@@ -8,7 +8,7 @@ def randomObstacle():
     if randInt == 0:
         return Tree(settings.dimensions)
     else:
-        return Tree(settings.dimensions)
+        return Rock(settings.dimensions)
 
 
 # obstacle for the player's progress
@@ -44,9 +44,9 @@ class Obstacle(pg.sprite.Sprite):
         self.rect = self.rect.move((self.x, self.y))
 
     def update(self):
-        self.rect.move(self.speed)
-        for colRect in self.collisionRects:
-            colRect.move(self.speed)
+        self.rect = self.rect.move(self.speed)
+        for i in range(self.numColRects):
+            self.collisionRects[i] = self.collisionRects[i].move(self.speed)
 
 
 # a tree that serves as an obstacle
@@ -55,11 +55,12 @@ class Tree(Obstacle):
         super().__init__(screenDimensions)
 
         # sets height variably based on width
-        heightVariation = random.randrange(int(-self.width / 10), int(self.width / 2))
+        minHeight = int(self.width - self.width / 10)
+        maxHeight = int(self.width + self.width / 2)
+        self.height = random.randrange(minHeight, maxHeight)
         # updates dimensions, image, and rect
-        self.height = self.width + heightVariation
         self.dimensions = (self.width, self.height)
-        super().initImageAndRect("images/tree.png")
+        self.initImageAndRect("images/tree.png")
         self.numColRects = 7
         self.initColRects(self.numColRects)
 
@@ -81,21 +82,20 @@ class Tree(Obstacle):
             newRect = pg.Rect(newX, newY, newWidth, newHeight)
             self.collisionRects.append(newRect)
 
-    def update(self):
-        # moves the tree's rect and collisionRects and updates tree's coords
-        self.rect = self.rect.move(self.speed)
-        self.x = self.x + self.speed[0]
-        self.y = self.y + self.speed[1]
-        trunkColX = self.x + self.width / 3
-        trunkColY = self.y + self.height * (1 - 1 / self.numColRects)
-        trunkColW = self.width / 3
-        trunkColH = self.height / self.numColRects
-        trunkColRect = pg.Rect(trunkColX, trunkColY, trunkColW, trunkColH)
-        self.collisionRects[0] = trunkColRect
-        for i in range(1, self.numColRects):
-            newWidth = self.collisionRects[i].width
-            newHeight = self.collisionRects[i].height
-            newX = self.x + (self.width - newWidth) / 2
-            newY = newY = self.y + (self.numColRects - i - 1) * newHeight
-            newRect = pg.Rect(newX, newY, newWidth, newHeight)
-            self.collisionRects[i] = newRect
+
+class Rock(Obstacle):
+    def __init__(self, screenDimensions):
+        super().__init__(screenDimensions)
+
+        # sets height variably based on width
+        minHeight = int(self.width - self.width * 2 / 3)
+        maxHeight = int(self.width - self.width / 2)
+        self.height = random.randrange(minHeight, maxHeight)
+        # updates dimensions, image, and rect
+        self.dimensions = (self.width, self.height)
+        self.initImageAndRect("images/noTexture.png")
+        self.numColRects = 3
+        self.initColRects(self.numColRects)
+
+    def initColRects(self, numColRects):
+        self.collisionRects = []
