@@ -1,6 +1,7 @@
 import pygame as pg
 import ui
 import settings
+import tkinter as tk
 
 BLACK = (0, 0, 0)
 GRAY = (40, 40, 40)
@@ -9,7 +10,8 @@ WHITE = (255, 255, 255)
 
 # main menu section of the app
 class Menu():
-    def __init__(self, screenDimensions, previousScore, highScore):
+    def __init__(self, screenDimensions, previousScore, highScore, root):
+        self.root = root
         # inits menu's dimensions and bgImage
         self.width = screenDimensions[0]
         self.height = screenDimensions[1]
@@ -83,6 +85,12 @@ class Menu():
             self.entities.draw(settings.screen)
             self.clock.tick(30)
             pg.display.update()
+
+            # update the tkinter root
+            try:
+                self.root.update()
+            except tk.TclError:
+                self.quit = True
 
         # returns if the whole app should be closed or continue game loop
         return self.quitA

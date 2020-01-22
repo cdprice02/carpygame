@@ -4,13 +4,15 @@ import settings
 import ui
 import time
 import obstacles
+import tkinter as tk
 
 BLACK = (0, 0, 0)
 
 
 # game play section of the app
 class Game():
-    def __init__(self, screenDimensions, FPS):
+    def __init__(self, screenDimensions, FPS, root):
+        self.root = root
         self.clock = pg.time.Clock()
         # inits games dimensions and bgImage
         self.width = screenDimensions[0]
@@ -160,6 +162,12 @@ class Game():
             self.render(True, False)
             self.clock.tick(self.FPS)
             pg.display.update()
+
+            # update the tkinter root
+            try:
+                self.root.update()
+            except tk.TclError:
+                self.gameExit = True  
 
         # returns the score to the main function loop
         return self.score
