@@ -1,10 +1,12 @@
 import pygame as pg
 import ui
 import settings
+import math
+import particle
 
-BLACK = (0, 0, 0)
-GRAY = (40, 40, 40)
-WHITE = (255, 255, 255)
+BLACK = settings.colors.get("BLACK")
+GRAY = settings.colors.get("GRAY")
+WHITE = settings.colors.get("WHITE")
 
 
 # main menu section of the app
@@ -24,7 +26,9 @@ class Menu():
         self.quit = False
         self.quitA = False
         # inits all entities for the menu
-        self.entities = pg.sprite.RenderUpdates()
+        self.entities = pg.sprite.Group()
+        self.particleEffector = particle.ParticleEffector(self.clock, self.bgImage, 200, 200, [2, 0], 60, 1, math.pi / 3, math.pi * 2 / 3, 8, 10, 10, 0, (255, 0, 0), GRAY, 127, 0)
+        self.entities.add(self.particleEffector)
         playButton = ui.Button(100, 450, 175, 75, "Play", self.fonts[2], BLACK,
                                GRAY, WHITE, BLACK, self.quitMenu)
         quitButton = ui.Button(525, 450, 175, 75, "Quit", self.fonts[2], BLACK,
@@ -78,8 +82,8 @@ class Menu():
         # main menu loop
         while not self.quit:
             self.handleEvents()
-            settings.screen.blit(self.bgImage, self.bgImage.get_rect())
             self.entities.update()
+            self.entities.clear(settings.screen, self.bgImage)
             self.entities.draw(settings.screen)
             self.clock.tick(30)
             pg.display.update()

@@ -4,7 +4,7 @@ import random
 
 
 def randomObstacle():
-    randInt = random.randrange(0, 1)
+    randInt = random.randrange(0, 2)
     if randInt == 0:
         return Tree(settings.dimensions)
     else:
@@ -60,7 +60,7 @@ class Tree(Obstacle):
         self.height = random.randrange(minHeight, maxHeight)
         # updates dimensions, image, and rect
         self.dimensions = (self.width, self.height)
-        self.initImageAndRect("images/tree.png")
+        self.initImageAndRect("images/obstacles/tree.png")
         self.numColRects = 7
         self.initColRects(self.numColRects)
 
@@ -88,14 +88,29 @@ class Rock(Obstacle):
         super().__init__(screenDimensions)
 
         # sets height variably based on width
-        minHeight = int(self.width - self.width * 2 / 3)
-        maxHeight = int(self.width - self.width / 2)
+        minHeight = int(self.width - self.width / 3)
+        maxHeight = int(self.width + self.width / 2)
         self.height = random.randrange(minHeight, maxHeight)
         # updates dimensions, image, and rect
         self.dimensions = (self.width, self.height)
-        self.initImageAndRect("images/noTexture.png")
+        self.initImageAndRect("images/obstacles/rock.png")
         self.numColRects = 3
         self.initColRects(self.numColRects)
 
     def initColRects(self, numColRects):
         self.collisionRects = []
+        x1 = self.x + self.width / 32
+        y1 = self.y + self.height * 22 / 32
+        w1 = self.width * 15 / 32
+        h1 = self.height / 4
+        x2 = self.x + self.width * 12 / 32
+        y2 = self.y + self.height / 2
+        w2 = self.width * 11 / 32
+        h2 = self.height * 5 / 32
+        x3 = self.x + self.width * 20 / 32
+        y3 = self.y + self.height * 22 / 32
+        w3 = self.width * 11 / 32
+        h3 = self.height * 7 / 32
+        self.collisionRects.append(pg.Rect(x1, y1, w1, h1))
+        self.collisionRects.append(pg.Rect(x2, y2, w2, h2))
+        self.collisionRects.append(pg.Rect(x3, y3, w3, h3))

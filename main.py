@@ -42,12 +42,7 @@ def main(profiling, FPS):
 
 pg.init()
 
-# color constants
-BLACK = (0, 0, 0)
-GRAY = (40, 40, 40)
-WHITE = (255, 255, 255)
-
 # starts main function loop
-main(False, 40)
+main(False, settings.FPS)
 # starts main function loop for a single profile test
-# profile.run("main(True, 40)")
+# profile.run("main(True, settings.FPS)")

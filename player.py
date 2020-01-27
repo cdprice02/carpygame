@@ -1,4 +1,5 @@
 import pygame as pg
+import particle
 
 
 # a player that the user is able to control
@@ -13,7 +14,7 @@ class Player(pg.sprite.Sprite):
         self.height = self.width
         self.dimensions = (self.width, self.height)
         # inits image and rect of the player
-        self.image = pg.image.load("images/car.png")
+        self.image = pg.image.load("images/players/car.png")
         self.image = pg.transform.scale(self.image, self.dimensions)
         self.rect = self.image.get_rect()
         # origin at center on x and 80% on y
