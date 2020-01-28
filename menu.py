@@ -27,7 +27,7 @@ class Menu():
         self.quitA = False
         # inits all entities for the menu
         self.entities = pg.sprite.Group()
-        self.particleEffector = particle.ParticleEffector(self.clock, self.bgImage, 200, 200, [2, 0], 60, 1, math.pi / 3, math.pi * 2 / 3, 8, 10, 10, 0, (255, 0, 0), GRAY, 127, 0)
+        self.particleEffector = particle.ParticleEffector(self.clock, self.bgImage, 200, 200, [0, 0], 1, 1, 30, 60, 8, 10, 10, 0, (255, 0, 0), (0, 0, 255), 255, 0)
         self.entities.add(self.particleEffector)
         playButton = ui.Button(100, 450, 175, 75, "Play", self.fonts[2], BLACK,
                                GRAY, WHITE, BLACK, self.quitMenu)

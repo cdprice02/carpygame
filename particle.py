@@ -19,8 +19,8 @@ class ParticleEffector(pg.sprite.Sprite):
         self.speed = speed
         self.frequency = frequency
         self.particleLifetime = lifetime
-        self.minTheta = minTheta
-        self.maxTheta = maxTheta
+        self.minTheta = minTheta * 2 * math.pi / 180
+        self.maxTheta = maxTheta * 2 * math.pi / 180
         self.radius = radiusSpawn
         self.particleRadius = radiusParticle
         self.initSpeed = initSpeed
@@ -99,23 +99,14 @@ class Particle(pg.sprite.Sprite):
         self.colorChange = [(finalColor[0] - initColor[0]) / lifetime, (finalColor[1] - initColor[1]) / lifetime, (finalColor[2] - initColor[2]) / lifetime]
         self.alphaChange = (finalAlpha - initAlpha) / lifetime
 
-        self.circleImage = pg.image.load("images/circle.png")
         self.initImage()
         self.rect = pg.Rect(self.x - self.radius, self.y - self.radius, self.radius * 2, self.radius * 2)
 
     def initImage(self):
-        tempImage = self.circleImage
-        invColor = (255 - self.color[0], 255 - self.color[1], 255 - self.color[2])
-        self.image = pg.Surface(tempImage.get_size(), depth=32)
-
-        tempImage = settings.replaceColor(tempImage, BLACK, self.color)
-
-        key = invColor
-        self.image.fill(key)
-        self.image.set_colorkey(key)
-        self.image.blit(tempImage, (0, 0))
+        self.image = pg.image.load("images/circle.png")
+        self.color = (self.color[0], self.color[1], self.color[2], self.alpha)
+        self.image = settings.replaceColor(self.image, BLACK, self.color)
         self.image = pg.transform.scale(self.image, (self.radius * 2, self.radius * 2))
-        self.image.set_alpha(self.alpha)
 
     # returns whether or not to kill particle
     def shouldKill(self, delta):
@@ -144,12 +135,28 @@ class Particle(pg.sprite.Sprite):
         newR = self.initColor[0] + colorRChange
         newG = self.initColor[1] + colorGChange
         newB = self.initColor[2] + colorBChange
+        if newR < 0:
+            newR = 0
+        elif newR > 255:
+            newR = 255
+        if newG < 0:
+            newG = 0
+        elif newG > 255:
+            newG = 255
+        if newB < 0:
+            newB = 0
+        elif newB > 255:
+            newB = 255
         newColor = (newR, newG, newB)
 
         self.color = newColor
 
         # updates alpha value
         self.alpha = self.initAlpha + self.alphaChange * totalDeltaTime
+        if self.alpha < 0:
+            self.alpha = 0
+        elif self.alpha > 255:
+            self.alpha = 255
 
         # updates image with new color and alpha
         self.initImage()
