@@ -1,5 +1,5 @@
 import pygame as pg
-import particle
+import settings
 
 
 # a player that the user is able to control
@@ -20,6 +20,8 @@ class Player(pg.sprite.Sprite):
         # origin at center on x and 80% on y
         originX = screenWidth * 0.5 + self.width / 2
         originY = screenHeight * 0.8 - self.height / 2
+        self.x = originX - self.width / 2
+        self.y = originY - self.height / 2
         self.rectOrigin = (originX, originY)
         self.rect.center = self.rectOrigin
         # inits collisionRect with correct dimensions
@@ -58,8 +60,10 @@ class Player(pg.sprite.Sprite):
                 # player stopped
                 self.speed[0] = 0
 
-    def update(self, screenDimensions):
-        self.checkCollisionWithEdge(screenDimensions)
+    def update(self):
+        self.checkCollisionWithEdge(settings.dimensions)
         # moves the player's rect and collisionRect
+        self.x = self.x + self.speed[0]
+        self.y = self.y + self.speed[1]
         self.rect = self.rect.move(self.speed)
         self.collisionRect = self.collisionRect.move(self.speed)

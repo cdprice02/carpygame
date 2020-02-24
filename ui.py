@@ -3,7 +3,7 @@ import pygame as pg
 
 # a button that is interactable by click with any callback
 class Button(pg.sprite.Sprite):
-    def __init__(self, x, y, w, h, text, font, color, hC, tC, tHC, callback):
+    def __init__(self, x, y, w, h, text, font, color, hC, tC, tHC, callback, params):
         super().__init__()
 
         # inits button's rect and coords
@@ -25,6 +25,7 @@ class Button(pg.sprite.Sprite):
         self.hTBox = Text(self.text, self.font, self.tHColor, "c", cenX, cenY)
         # inits button's callback method to be called on click
         self.callback = callback
+        self.params = params
         # button initially not down
         self.buttonDown = False
         self.initImages()
@@ -64,7 +65,7 @@ class Button(pg.sprite.Sprite):
         elif event.type == pg.MOUSEBUTTONUP:
             mouse = pg.mouse.get_pos()
             if self.contains(mouse) and self.buttonDown:
-                self.callback()
+                self.callback(*self.params)
             self.buttonDown = False
 
     def update(self):

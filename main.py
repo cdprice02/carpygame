@@ -1,10 +1,10 @@
 import os
 import pygame as pg
-import shelve
 import cProfile as profile
-import settings
-import menu
 import game
+import menu
+import settings
+import state
 
 # fixes issue with ALSA lib
 os.environ["SDL_AUDIODRIVER"] = "dsp"
@@ -12,32 +12,47 @@ os.environ["SDL_AUDIODRIVER"] = "dsp"
 
 # main startup function
 def main(profiling, FPS):
-    # loads previous data
-    shelfFile = shelve.open("save")
-    previousScore = shelfFile["previousScore"]
-    highScore = shelfFile["highScore"]
-    shelfFile.close()
-    quit = False
+
+    appSettings = {
+        "dimensions": settings.dimensions,
+        "fps": settings.FPS
+    }
+    app = state.Control(**appSettings)
+    app.startup()
+    stateDict = getStateDict(app)
+    app.setupStates(stateDict, "menu")
+
+    while not app.done:
+        app.mainLoop()
+        if app.flipped:
+            # print("prevScore: " + str(app.previousScore) + "   highScore: " + str(app.highScore))
+            app.flipped = False
+            stateDict = getStateDict(app)
+            app.setupStates(stateDict, app.stateName)
+
+    app.cleanup()
 
     # main function loop
-    while not quit:
-        print("Starting Menu...")
-        startMenu = menu.Menu(settings.dimensions, previousScore, highScore)
-        quit = startMenu.run()
-        if not quit:
-            print("Starting Game...")
-            gameplay = game.Game(settings.dimensions, FPS)
-            previousScore = gameplay.run()
-            if previousScore > highScore:
-                highScore = previousScore
-            if profiling:
-                quit = True
+    # while not quit:
+    #     print("Starting Menu...")
+    #     startMenu = menu.Menu(settings.dimensions, previousScore, highScore)
+    #     quit = startMenu.run()
+    #     if not quit:
+    #         print("Starting Game...")
+    #         gameplay = game.Game(settings.dimensions, FPS)
+    #         previousScore = gameplay.run()
+    #         if previousScore > highScore:
+    #             highScore = previousScore
+    #         if profiling:
+    #             quit = True
 
-    # saves data for next game run
-    shelfFile = shelve.open("save")
-    shelfFile["highScore"] = highScore
-    shelfFile["previousScore"] = previousScore
-    shelfFile.close()
+
+def getStateDict(app):
+    stateDict = {
+        "menu": menu.Menu(settings.dimensions, app.previousScore, app.highScore, app.clock),
+        "game": game.Game(settings.dimensions, settings.FPS, app.clock)
+    }
+    return stateDict
 
 
 pg.init()
