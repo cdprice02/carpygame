@@ -34,7 +34,7 @@ class EffectorGroup(pg.sprite.Sprite):
         self.x = xMin
         self.y = yMin
         self.dimensions = (xMax - xMin, yMax - yMin)
-        print("Final Rect: " + str(self.x) + " " + str(self.y) + " " + str(self.dimensions))
+        # print("Final Rect: " + str(self.x) + " " + str(self.y) + " " + str(self.dimensions))
         self.image = pg.Surface(self.dimensions, pg.SRCALPHA)
         self.rect = self.image.get_rect()
         self.rect.x = self.x
@@ -100,17 +100,17 @@ class EffectorGroup(pg.sprite.Sprite):
         for effector in self.effectors:
             effector.setSpeed(speed)
 
-    def update(self):
-        self.rect = self.rect.move(self.speed)
+    def update(self, dt):
+        self.rect = self.rect.move(self.speed[0] * dt, self.speed[1] * dt)
         for i in range(len(self.effectors)):
             # self.effectors[i].bgImage = blackImage
-            self.effectors[i].update()
+            self.effectors[i].update(dt)
             self.effectors[i].draw(self.image)
 
 
 # produces particles at specific frequency and parameters
 class Effector(pg.sprite.Group):
-    def __init__(self, clock, bgImage, x, y, speed, frequency, lifetime,
+    def __init__(self, clock, bgImage, obj, offX, offY, frequency, lifetime,
                  minTheta, maxTheta, spawnRadius, pRadius, iSpeed, fSpeed,
                  iColor, fColor):
         super().__init__()
@@ -120,10 +120,13 @@ class Effector(pg.sprite.Group):
         self.bgImage = bgImage
         self.delta = 0
         # init position and speed of the effector
-        self.x = x
-        self.y = y
+        self.obj = obj
+        self.offX = offX
+        self.offY = offY
+        self.x = obj.x + offX
+        self.y = obj.y + offY
         self.dimensions = settings.dimensions
-        self.speed = speed
+        self.speed = obj.speed
         self.frequency = frequency
         # save initial and final values for necessary particle parameters
         self.pLifetime = lifetime
@@ -170,15 +173,16 @@ class Effector(pg.sprite.Group):
     def setSpeed(self, speed):
         self.speed = speed
 
-    def update(self):
-        self.x = self.x + self.speed[0]
-        self.y = self.y + self.speed[1]
+    def update(self, dt):
+        self.speed = self.obj.speed
+        self.x = self.x + self.speed[0] * dt
+        self.y = self.y + self.speed[1] * dt
         # gets change in time of the effector's life
-        newDelta = self.clock.get_time() / 1000
+        newDelta = dt
         self.delta = self.delta + newDelta
         # updates the particles
         for particle in self:
-            super().update()
+            super().update(dt)
         # removes particles if lifetime of them is expired
         for particle in self:
             kill = particle.shouldKill()
@@ -244,15 +248,14 @@ class Particle(pg.sprite.Sprite):
             return True
         return False
 
-    def update(self):
+    def update(self, dt):
         # updates particle's lifetime
-        newDelta = self.clock.get_time() / 1000
-        self.delta = self.delta + newDelta
-        self.lifetime = self.lifetime - newDelta
+        self.delta = self.delta + dt
+        self.lifetime = self.lifetime - dt
         # updates particle's location
-        self.x = self.x + self.speed[0]
-        self.y = self.y + self.speed[1]
-        self.rect = self.rect.move(self.speed)
+        self.x = self.x + self.speed[0] * dt
+        self.y = self.y + self.speed[1] * dt
+        self.rect = self.rect.move(self.speed[0] * dt, self.speed[1] * dt)
         # updates speed of particle
         self.speed[0] = (self.iSpeed + self.acceleration * self.delta) * math.cos(self.theta)
         self.speed[1] = (self.iSpeed + self.acceleration * self.delta) * math.sin(self.theta)

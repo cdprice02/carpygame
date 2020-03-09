@@ -25,7 +25,7 @@ class Obstacle(pg.sprite.Sprite):
         self.x = random.randrange(-self.width / 2, screenWidth - self.width / 2)
         self.y = random.randrange(-500, -self.height - 40)
         # sets initial speed randomly
-        self.speed = [0, random.randrange(4, 6)]
+        self.speed = [0, random.randrange(150, 225)]
         # defines if the obstacle has been scored by the scoring system
         self.scored = False
         self.initImageAndRect("images/noTexture.png")
@@ -43,10 +43,10 @@ class Obstacle(pg.sprite.Sprite):
         self.rect = self.image.get_rect()
         self.rect = self.rect.move((self.x, self.y))
 
-    def update(self):
-        self.rect = self.rect.move(self.speed)
+    def update(self, dt):
+        self.rect = self.rect.move(self.speed[0] * dt, self.speed[1] * dt)
         for i in range(self.numColRects):
-            self.collisionRects[i] = self.collisionRects[i].move(self.speed)
+            self.collisionRects[i] = self.collisionRects[i].move(self.speed[0] * dt, self.speed[1] * dt)
 
 
 # a tree that serves as an obstacle

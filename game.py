@@ -9,113 +9,102 @@ import state
 
 BLACK = settings.colors.get("BLACK")
 GRAY = settings.colors.get("GRAY")
+WHITE = settings.colors.get("WHITE")
 
 
 # game play section of the app
 class Game(state.State):
-    def __init__(self, screenDimensions, FPS, clock):
-        super().__init__("game")
-
-        self.clock = clock
-        # inits games dimensions and bgImage
-        self.width = screenDimensions[0]
-        self.height = screenDimensions[1]
-        self.dimensions = screenDimensions
+    def __init__(self, clock):
+        self.dimensions = settings.dimensions
         bgImagePath = "images/backgrounds/gameBG.png"
-        self.bgImage = pg.image.load(bgImagePath).convert_alpha()
-        self.bgImage = pg.transform.scale(self.bgImage, self.dimensions)
-        # inits bgSpeed to 6 on y
-        self.bgSpeed = [0, 6]
+        bgImage = pg.image.load(bgImagePath).convert_alpha()
+        bgImage = pg.transform.scale(bgImage, self.dimensions)
+        super().__init__("game", bgImage, clock)
+
         # inits gameplay variables
         self.score = 0
         self.crashed = False
-        self.paused = False
-        self.FPS = FPS
-        self.firstRender = True
         # inits all game entities
         self.player = player.Player(self.dimensions)
-        exhaustX = self.player.x + self.player.width / 2
-        exhaustY = self.player.y + self.player.height
-        exhaustEffector = particle.Effector(self.clock, self.bgImage, exhaustX, exhaustY, self.player.speed, 20, 2, 70, 110, 4, 10, 3, 0, (0, 0, 0, 180), (40, 40, 40, 0))
-        fireEffector = particle.Effector(self.clock, self.bgImage, exhaustX, exhaustY, self.player.speed, 10, 1.5, 80, 100, 2, 6, 4, 1, (255, 40, 40, 200), (100, 0, 0, 50))
+        exhaustEffector = particle.Effector(self.clock, self.bg, self.player, self.player.width / 2, self.player.height, 20, 2, 70, 110, 4, 10, 100, 0, (0, 0, 0, 180), (40, 40, 40, 0))
+        fireEffector = particle.Effector(self.clock, self.bg, self.player, self.player.width / 2, self.player.height, 10, 1.5, 80, 100, 2, 6, 150, 50, (255, 40, 40, 200), (100, 0, 0, 50))
         self.effectors = [exhaustEffector, fireEffector]
         self.numObstacles = 2
         self.obstacles = []
         for i in range(self.numObstacles):
             randObstacle = obstacles.randomObstacle()
             self.obstacles.append(randObstacle)
-        scoreText = "Score: " + (str)(self.score)
-        scoreFont = settings.fonts.get("gameS")
-        scoreX, scoreY = self.width - 20, 20
-        self.scoreTBox = ui.Text(scoreText, scoreFont, BLACK, "r", scoreX,
-                                 scoreY)
-        FPSText = "FPS: " + str(int(self.clock.get_fps()))
-        self.FPSTBox = ui.Text(FPSText, settings.fonts.get("fps"),
-                               settings.colors.get("GOLDENROD"), "l", 20, 20)
+        self.scoreTBox = ui.Text("Score: " + (str)(self.score),
+                                 settings.fonts.get("gameS"), BLACK, "r",
+                                 self.width - 20, 20)
         # adds all initial entities to entities sprite group
-        self.entities = pg.sprite.Group()
         self.entities.add(self.player)
         for obstacle in self.obstacles:
             self.entities.add(obstacle)
         self.entities.add(self.scoreTBox)
-        self.entities.add(self.FPSTBox)
         # inits entities to be shown on game pause
-        self.pauseEntities = pg.sprite.Group()
-        fadedScreenImage = pg.Surface(settings.dimensions)
-        fadedScreenImage.fill((255, 255, 255))
-        fadedScreenImage.set_alpha(50)
-        self.fadedScreen = pg.sprite.Sprite()
-        self.fadedScreen.image = fadedScreenImage
-        self.fadedScreen.rect = settings.screenRect
+        self.pauseBG = pg.Surface(settings.dimensions)
+        self.pauseBG.fill(WHITE)
+        self.pauseBG.set_alpha(50)
         pauseTBox = ui.Text("Paused", settings.fonts.get("gameB"), BLACK, "c",
                             self.width / 2, self.height / 2)
         unpauseTextTBox = ui.Text("To Unpause Press P", settings.fonts.get("gameS"), BLACK,
                                   "c", self.width / 2, self.height * 0.6)
-        self.pauseEntities.add(self.fadedScreen)
+        # self.baseBG.blit(pg.Surface(self.pauseBG, (0, 0)))
         self.pauseEntities.add(pauseTBox)
         self.pauseEntities.add(unpauseTextTBox)
-        self.pauseEntities.add(self.FPSTBox)
         self.pauseEntities.add(self.scoreTBox)
+        pauseButton = ui.Button(self.width / 2 - 50, 0, 100, 50, "Pause",
+                                settings.fonts.get("gameXS"), GRAY, BLACK,
+                                WHITE, GRAY, self.pause, [])
+        self.interactables.add(pauseButton)
+        self.pauseInteractables.add(pauseButton)
 
     def startup(self):
-        self.__init__((self.width, self.height), self.FPS, self.clock)
+        self.__init__(self.clock)
+        # TODO: make a reset function for game
 
     def cleanup(self):
-        self.returnValues = [self.score]
+        settings.score = self.score
 
     # handles events for the game
     def handleEvents(self, event):
+        super().handleEvents(event)
         if event.type == pg.KEYDOWN:
-            # exits game loop if escape key is pressed
-            if event.key == pg.K_ESCAPE:
-                self.gameExit = True
-            elif event.key == pg.K_p:
+            if event.key == pg.K_p:
                 self.pause()
         # handles events for all necessary entities
         self.player.handleEvents(event)
 
+    def pause(self):
+        bg = pg.Surface(self.dimensions)
+        bg.blit(self.baseBG, (0, 0))
+        if not self.paused:
+            self.render(bg)
+            bg.blit(self.pauseBG, (0, 0))
+        self.bg = bg
+        super().pause()
+
     # proceeds to crash situation
     def crash(self):
         self.crashed = True
-        # inits crashTBox
-        crashText = "You Crashed! D:"
-        crashFont = settings.fonts.get("gameB")
-        cTextX = self.width / 2
-        cTextY = self.height / 2
-        crashTBox = ui.Text(crashText, crashFont, BLACK, "c", cTextX, cTextY)
+        crashTBox = ui.Text("You Crashed! D:", settings.fonts.get("gameB"),
+                            BLACK, "c", self.width / 2, self.height / 2)
         # creates tempGroup to only draw crashTBox
+        bg = pg.Surface(self.dimensions)
+        bg.blit(self.baseBG, (0, 0))
+        self.render(bg)
+        bg.blit(self.pauseBG, (0, 0))
+        self.bg = bg
+        settings.screen.blit(self.bg, (0, 0))
         tempGroup = pg.sprite.Group()
-        tempGroup.add(self.fadedScreen)
         tempGroup.add(crashTBox)
         tempGroup.draw(settings.screen)
         # updates display and delays for 4 seconds
         pg.display.update()
         time.sleep(4)
-        for entity in tempGroup:
-            tempGroup.remove(entity)
         # exits game loop
         self.toState("menu")
-        self.gameExit = True
 
     # changes game score by integer amount
     def changeScore(self, amount):
@@ -123,13 +112,11 @@ class Game(state.State):
         self.score = self.score + amount
         # for every 3 obstacles passed another is added
         if self.score % 3 == 0:
-            randObstacle = obstacles.randomObstacle()
-            self.obstacles.append(randObstacle)
+            self.obstacles.append(obstacles.randomObstacle())
             self.entities.add(self.obstacles[len(self.obstacles) - 1])
 
-    def update(self):
-        # updates FPS text
-        self.FPSTBox.setText("FPS: " + str(int(self.clock.get_fps())))
+    def update(self, dt):
+        super().update(dt)
         if not self.paused:
             # updates score
             for obstacle in self.obstacles:
@@ -138,11 +125,6 @@ class Game(state.State):
                     self.changeScore(1)
                     self.scoreTBox.setText("Score: " + str(self.score))
                     obstacle.scored = True
-            # updates all entities
-            self.entities.update()
-            for effector in self.effectors:
-                effector.update()
-                effector.setSpeed(self.player.speed)
             for obstacle in self.obstacles:
                 # deletes any obstacles that pass screen and reinitializes them
                 if obstacle.rect.y > self.height:
@@ -153,30 +135,14 @@ class Game(state.State):
                     if not self.crashed and colliding:
                         self.crash()
                 self.crashed = False
-                obstacle.update()
+                obstacle.update(dt)
 
-    def render(self, displayFPS, drawCollisionRects):
-        if self.paused:
-            if self.firstRender:
-                self.firstRender = False
-                self.pauseEntities.draw(settings.screen)
-        else:
-            if self.firstRender:
-                settings.screen.blit(self.bgImage, settings.screenRect)
-                self.firstRender = False
-            for effector in self.effectors:
-                effector.clear(settings.screen, self.bgImage)
-            self.pauseEntities.clear(settings.screen, self.bgImage)
-            self.entities.clear(settings.screen, self.bgImage)
-            for effector in self.effectors:
-                effector.draw(settings.screen)
-            self.entities.draw(settings.screen)
-            # draws collisionRects of all entities if should be drawn
-            if drawCollisionRects is True:
-                playerColRectColor = (150, 50, 50)
-                oColRectColor = (50, 50, 150)
-                pg.draw.rect(settings.screen, playerColRectColor,
-                             self.player.collisionRect)
-                for obstacle in self.obstacles:
-                    for rect in obstacle.collisionRects:
-                        pg.draw.rect(settings.screen, oColRectColor, rect)
+    def render(self, surface):
+        super().render(surface)
+        # draws collisionRects of all entities if should be drawn
+        if not self.paused and settings.getOptionValue("drawCollisionRects"):
+            pg.draw.rect(surface, (150, 50, 50),
+                         self.player.collisionRect)
+            for obstacle in self.obstacles:
+                for rect in obstacle.collisionRects:
+                    pg.draw.rect(surface, (50, 50, 150), rect)

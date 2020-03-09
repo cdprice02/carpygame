@@ -51,19 +51,19 @@ class Player(pg.sprite.Sprite):
         if event.type == pg.KEYDOWN:
             if event.key == pg.K_LEFT:
                 # player now going left
-                self.speed[0] = -8
+                self.speed[0] = -250
             elif event.key == pg.K_RIGHT:
                 # player now going right
-                self.speed[0] = 8
+                self.speed[0] = 250
         elif event.type == pg.KEYUP:
             if event.key == pg.K_LEFT or event.key == pg.K_RIGHT:
                 # player stopped
                 self.speed[0] = 0
 
-    def update(self):
+    def update(self, dt):
         self.checkCollisionWithEdge(settings.dimensions)
         # moves the player's rect and collisionRect
-        self.x = self.x + self.speed[0]
-        self.y = self.y + self.speed[1]
-        self.rect = self.rect.move(self.speed)
-        self.collisionRect = self.collisionRect.move(self.speed)
+        self.x = self.x + self.speed[0] * dt
+        self.y = self.y + self.speed[1] * dt
+        self.rect = self.rect.move(self.speed[0] * dt, self.speed[1] * dt)
+        self.collisionRect = self.collisionRect.move(self.speed[0] * dt, self.speed[1] * dt)
